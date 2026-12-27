@@ -146,6 +146,13 @@ EXCLUDE = {
     "ImGui::KeyCap": "an alias of Kbd (named after Markdown's <keycap>): not needed (user decision 2026-12-23)",
 }
 
+# Python formats its own strings, so one name for each text helper (user decision 2026-12-27).
+EXCLUDE.update({
+    **{f"ImGui::{n}TextUnformatted": f"same as {p}_text(text)" for n, p in (
+        ("Small", "small"), ("Tiny", "tiny"), ("Title", "title"), ("Mono", "mono"), ("BoldItalic", "bold_italic"))},
+    **{f"ImGui::StyledText{n}": "styled_text(wrap=)" for n in ("Unformatted", "Wrapped", "WrappedUnformatted")},
+})
+
 # One name for each Markdown function, in imgee.markdown (user decision 2026-12-26).
 EXCLUDE.update({
     **{f"ImGui::Markdown::{n}": "markdown.text(wrap=)" for n in ("TextWrapped", "TextUnformatted", "TextMD", "TextWrappedMD")},
@@ -460,6 +467,8 @@ HAND = {
     "ImGui::SetDefaultPopupAnchorGap": "gap_y=None stores ImGee's FLT_MAX (flush), as anchor_gap_y elsewhere (user\n"
         "        2026-12-24)",
     "ImGui::GetDefaultPopupAnchorGap": "FLT_MAX (flush) returns None",
+    "ImGui::StyledText": "wrap=False (True: StyledTextWrappedUnformatted), over the Unformatted forms: the printf ones cut\n"
+        "        the text at 2047 bytes (user decision 2026-12-27)",
     "ImGui::Markdown::Text": "wrap=True (TextWrapped, within imgui.push_text_wrap_pos() if set; False: one line for each\n"
         "        line, whatever the config says), config (user decision 2026-12-26)",
     "ImGui::Markdown::TextLink": "as markdown.text",
@@ -581,6 +590,9 @@ def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width:
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:
     """A text link (Dear ImGui's TextLink): True when clicked, then opens `url` (see open_url) if given.
     color=None: the theme's link color. external=True: ImGee's external-link icon after the text."""
+def styled_text(text: str, wrap: bool = False) -> None:
+    """ImGui::StyledText / StyledTextWrapped: text with inline style tags. wrap=True: wrapped at
+    imgui.push_text_wrap_pos()'s position, else at the window's edge."""
 def badge(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, icon: str | int | None = None, icon_size: ImVec2Like | None = None, rounding: float | None = None) -> None:
     """A small label (ImGui::Badge, ImGui::BadgeNamed). colors: a BadgeVariant, a background Color (the text is then
     black or white), or (background, text) Colors. icon: a registered image name (register_memory_image; its own size

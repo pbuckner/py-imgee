@@ -285,47 +285,20 @@ def push_font_role(role: ImFontRole) -> None:
 def pop_font_role() -> None:
     """ImGui::PopFontRole (extensions/Typography/imgui_font_roles.h)"""
 
-def small_text_unformatted(text: str) -> None:
-    """ImGui::SmallTextUnformatted (extensions/Typography/imgui_font_roles.h)"""
-
 def small_text(text: str) -> None:
     """ImGui::SmallText (extensions/Typography/imgui_font_roles.h)"""
-
-def tiny_text_unformatted(text: str) -> None:
-    """ImGui::TinyTextUnformatted (extensions/Typography/imgui_font_roles.h)"""
 
 def tiny_text(text: str) -> None:
     """ImGui::TinyText (extensions/Typography/imgui_font_roles.h)"""
 
-def title_text_unformatted(text: str) -> None:
-    """ImGui::TitleTextUnformatted (extensions/Typography/imgui_font_roles.h)"""
-
 def title_text(text: str) -> None:
     """ImGui::TitleText (extensions/Typography/imgui_font_roles.h)"""
-
-def mono_text_unformatted(text: str) -> None:
-    """ImGui::MonoTextUnformatted (extensions/Typography/imgui_font_roles.h)"""
 
 def mono_text(text: str) -> None:
     """ImGui::MonoText (extensions/Typography/imgui_font_roles.h)"""
 
-def bold_italic_text_unformatted(text: str) -> None:
-    """ImGui::BoldItalicTextUnformatted (extensions/Typography/imgui_font_roles.h)"""
-
 def bold_italic_text(text: str) -> None:
     """ImGui::BoldItalicText (extensions/Typography/imgui_font_roles.h)"""
-
-def styled_text_unformatted(text: str) -> None:
-    """ImGui::StyledTextUnformatted (extensions/Typography/imgui_styled_text.h)"""
-
-def styled_text(text: str) -> None:
-    """ImGui::StyledText (extensions/Typography/imgui_styled_text.h)"""
-
-def styled_text_wrapped_unformatted(text: str) -> None:
-    """ImGui::StyledTextWrappedUnformatted (extensions/Typography/imgui_styled_text.h)"""
-
-def styled_text_wrapped(text: str) -> None:
-    """ImGui::StyledTextWrapped (extensions/Typography/imgui_styled_text.h)"""
 
 def set_default_checkbox_scale(scale: float) -> None:
     """ImGui::SetDefaultCheckboxScale (widgets/imgui_mouse_wheel_controls.h)"""
@@ -686,6 +659,9 @@ def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width:
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:
     """A text link (Dear ImGui's TextLink): True when clicked, then opens `url` (see open_url) if given.
     color=None: the theme's link color. external=True: ImGee's external-link icon after the text."""
+def styled_text(text: str, wrap: bool = False) -> None:
+    """ImGui::StyledText / StyledTextWrapped: text with inline style tags. wrap=True: wrapped at
+    imgui.push_text_wrap_pos()'s position, else at the window's edge."""
 def badge(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, icon: str | int | None = None, icon_size: ImVec2Like | None = None, rounding: float | None = None) -> None:
     """A small label (ImGui::Badge, ImGui::BadgeNamed). colors: a BadgeVariant, a background Color (the text is then
     black or white), or (background, text) Colors. icon: a registered image name (register_memory_image; its own size

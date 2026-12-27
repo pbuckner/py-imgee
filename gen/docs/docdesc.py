@@ -346,15 +346,11 @@ D["pop_font_role"] = "End :func:`push_font_role`."
 for _n, _what in (("small", "small"), ("tiny", "tiny"), ("title", "title"), ("mono", "monospace"),
                   ("bold_italic", "bold italic")):
     D[f"{_n}_text"] = f"Text in the {_what} font role."
-    D[f"{_n}_text_unformatted"] = f"As :func:`{_n}_text`."
 D["styled_text"] = """\
 Text with inline style tags -- colors, ``<b>``, ``<i>``, sizes (``<small>``, ``<huge>``), pills, icons -- without
 the cost of full Markdown::
 
   imgee.styled_text("Transponder <color=green>ACTIVE</color> on <b>XPDR1</b>")"""
-D["styled_text_unformatted"] = "As :func:`styled_text`."
-D["styled_text_wrapped"] = "As :func:`styled_text`, wrapped at the window's edge."
-D["styled_text_wrapped_unformatted"] = "As :func:`styled_text_wrapped`."
 D["image_named"] = "Draw a registered memory image (see :func:`register_memory_image`), like ``imgui.image()``."
 
 # ---- viewer ------------------------------------------------------------------------------------------

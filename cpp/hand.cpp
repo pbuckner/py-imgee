@@ -479,6 +479,16 @@ void pgee_bind_hand(nb::module_& m) {
        "set_default_popup_anchor_gap(gap_y) -> None: the default vertical gap in pixels between an item and its\n"
        "anchored popup (None: flush).");
 
+    // Styled text over the Unformatted forms: the printf-style ones cut the text at 2047 bytes (user decision 2026-12-27).
+    m.def("styled_text", [](const std::string& text, bool wrap) {
+        pgee::enter_nb();
+        const char* begin = text.data();
+        if (wrap) ImGui::StyledTextWrappedUnformatted(begin, begin + text.size());
+        else ImGui::StyledTextUnformatted(begin, begin + text.size());
+    }, nb::arg("text"), nb::arg("wrap") = false,
+       "ImGui::StyledText / StyledTextWrapped: text with inline style tags. wrap=True: wrapped at\n"
+       "imgui.push_text_wrap_pos()'s position, else at the window's edge.");
+
     m.def("text_link", [](const std::string& label, std::optional<std::string> url,
                           std::optional<pgee::Color> color, bool external) {
         pgee::enter_nb();

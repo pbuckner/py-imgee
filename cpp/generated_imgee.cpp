@@ -192,12 +192,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         static_cast<void (*)()>(&ImGui::PopFontRole)();
     },
         "ImGui::PopFontRole (extensions/Typography/imgui_font_roles.h)");
-    m.def("small_text_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::SmallTextUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::SmallTextUnformatted (extensions/Typography/imgui_font_roles.h)");
     m.def("small_text", [](const std::string& a_text) {
         pgee::enter_nb();
         const char* s_text = a_text.c_str();
@@ -205,12 +199,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("text"),
         "ImGui::SmallText (extensions/Typography/imgui_font_roles.h)");
-    m.def("tiny_text_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::TinyTextUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::TinyTextUnformatted (extensions/Typography/imgui_font_roles.h)");
     m.def("tiny_text", [](const std::string& a_text) {
         pgee::enter_nb();
         const char* s_text = a_text.c_str();
@@ -218,12 +206,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("text"),
         "ImGui::TinyText (extensions/Typography/imgui_font_roles.h)");
-    m.def("title_text_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::TitleTextUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::TitleTextUnformatted (extensions/Typography/imgui_font_roles.h)");
     m.def("title_text", [](const std::string& a_text) {
         pgee::enter_nb();
         const char* s_text = a_text.c_str();
@@ -231,12 +213,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("text"),
         "ImGui::TitleText (extensions/Typography/imgui_font_roles.h)");
-    m.def("mono_text_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::MonoTextUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::MonoTextUnformatted (extensions/Typography/imgui_font_roles.h)");
     m.def("mono_text", [](const std::string& a_text) {
         pgee::enter_nb();
         const char* s_text = a_text.c_str();
@@ -244,12 +220,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("text"),
         "ImGui::MonoText (extensions/Typography/imgui_font_roles.h)");
-    m.def("bold_italic_text_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::BoldItalicTextUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::BoldItalicTextUnformatted (extensions/Typography/imgui_font_roles.h)");
     m.def("bold_italic_text", [](const std::string& a_text) {
         pgee::enter_nb();
         const char* s_text = a_text.c_str();
@@ -257,32 +227,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("text"),
         "ImGui::BoldItalicText (extensions/Typography/imgui_font_roles.h)");
-    m.def("styled_text_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::StyledTextUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::StyledTextUnformatted (extensions/Typography/imgui_styled_text.h)");
-    m.def("styled_text", [](const std::string& a_text) {
-        pgee::enter_nb();
-        const char* s_text = a_text.c_str();
-        static_cast<void (*)(const char *, ...)>(&ImGui::StyledText)("%s", s_text);
-    },
-        nb::arg("text"),
-        "ImGui::StyledText (extensions/Typography/imgui_styled_text.h)");
-    m.def("styled_text_wrapped_unformatted", [](const std::string& a_text) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *)>(&ImGui::StyledTextWrappedUnformatted)(a_text.c_str(), nullptr);
-    },
-        nb::arg("text"),
-        "ImGui::StyledTextWrappedUnformatted (extensions/Typography/imgui_styled_text.h)");
-    m.def("styled_text_wrapped", [](const std::string& a_text) {
-        pgee::enter_nb();
-        const char* s_text = a_text.c_str();
-        static_cast<void (*)(const char *, ...)>(&ImGui::StyledTextWrapped)("%s", s_text);
-    },
-        nb::arg("text"),
-        "ImGui::StyledTextWrapped (extensions/Typography/imgui_styled_text.h)");
     m.def("set_default_checkbox_scale", [](float a_scale) {
         static_cast<void (*)(float)>(&ImGui::SetDefaultCheckboxScale)(a_scale);
     },

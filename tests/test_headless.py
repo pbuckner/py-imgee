@@ -541,6 +541,39 @@ def test_markdown_has_one_name_for_each(ctx):
         assert not hasattr(imgee, gone), gone
 
 
+def test_styled_text(ctx):
+    """styled_text: one line unless wrap=True, which wraps at imgui.push_text_wrap_pos(), else the window's edge; long
+    text is drawn to its end (ImGee's printf-style StyledText stops at 2047 bytes); one name for each text helper."""
+    long = "<b>Bold</b> and a line of plain words that is much longer than the window is wide, so it has to wrap"
+    line = extent(lambda: imgui.text_unformatted("x"))[1]
+
+    def in_wrap_pos():
+        imgui.push_text_wrap_pos(200.0)
+        imgee.styled_text(long, wrap=True)
+        imgui.pop_text_wrap_pos()
+
+    for off in (lambda: imgee.styled_text(long), lambda: imgee.styled_text(long, False)):
+        assert extent(off)[1] == line
+    width, height = extent(lambda: imgee.styled_text(long, wrap=True))
+    assert 200 < width <= 300 and height > line
+    assert extent(in_wrap_pos)[0] <= 200
+
+    def end(text, wrap):
+        """Where the last item drawn ends (glyphs outside the window have no vertices)."""
+        def draw():
+            imgee.styled_text(text, wrap)
+            return tuple(imgui.get_item_rect_max())
+        return frame(draw)[0]
+    text = "word " * 600                                              # 3000 bytes
+    assert end(text + "<huge>end</huge>", False)[0] > end(text, False)[0] > end(text[:2047], False)[0]
+    assert end(text, True)[1] > end(text[:2047], True)[1]
+    for name in ("small_text", "tiny_text", "title_text", "mono_text", "bold_italic_text"):
+        frame(lambda: getattr(imgee, name)("100% %s"))
+        assert not hasattr(imgee, name + "_unformatted")
+    for gone in ("styled_text_unformatted", "styled_text_wrapped", "styled_text_wrapped_unformatted"):
+        assert not hasattr(imgee, gone)
+
+
 def test_tooltip_wrap_and_toggle(ctx):
     """wrap= and toggle_on_click= on text / text_md: wrap=False never wraps (ImGee's TextUnformatted), toggle_on_click
     is TextLink / TextMDLink; the config passed is not changed; config given by position where wrap belongs is
