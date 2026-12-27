@@ -574,6 +574,29 @@ def test_styled_text(ctx):
         assert not hasattr(imgee, gone)
 
 
+def test_font_role(ctx):
+    """with font_role(role): the role's font inside, the one before it afterwards, even after an exception; nests."""
+    R = imgee.ImFontRole
+
+    def draw():
+        size = lambda: tuple(imgui.calc_text_size("Some words"))                    # noqa: E731
+        before = size()
+        with imgee.font_role(R.bold_large):
+            large = size()
+            with imgee.font_role(R.small):
+                small = size()
+            assert size() == large
+        assert size() == before
+        with pytest.raises(ZeroDivisionError):
+            with imgee.font_role(R.title):
+                1 / 0
+        assert size() == before
+        return small, before, large
+    frame(lambda: imgee.title_text("x"))                              # (the first call in a frame loads the fonts)
+    small, before, large = frame(draw)[0]
+    assert small[1] < before[1] < large[1]
+
+
 def test_tooltip_wrap_and_toggle(ctx):
     """wrap= and toggle_on_click= on text / text_md: wrap=False never wraps (ImGee's TextUnformatted), toggle_on_click
     is TextLink / TextMDLink; the config passed is not changed; config given by position where wrap belongs is

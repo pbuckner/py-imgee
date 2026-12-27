@@ -75,6 +75,16 @@ def menu(label: str, tooltip_md: Optional[str] = None, enabled: bool = True, wid
         end_menu()                                      # noqa: F821
 
 
+@contextmanager
+def font_role(role: "ImFontRole") -> Iterator[None]:                               # noqa: F821
+    """push_font_role(role) ... pop_font_role(): draw the body in the role's font (C++ ScopedFontRole)."""
+    push_font_role(role)                                # noqa: F821
+    try:
+        yield
+    finally:
+        pop_font_role()                                 # noqa: F821
+
+
 def _stationary(name, begin, end):
     """A context manager: begin() ... end(str_id), as the context managers above; yields True while the tooltip is
     shown (draw its content then); end is called only after a begin that returned True."""

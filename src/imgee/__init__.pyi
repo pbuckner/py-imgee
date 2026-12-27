@@ -656,6 +656,8 @@ def menu_bar(str_id: str, config: MenuBarConfig | None = None, state: MenuBarSta
     """with imgee.menu_bar(id): begin_menu_bar() ... end_menu_bar() (the body always runs)."""
 def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width: float = 0.0, anchor: PopupAnchor | None = None, align: PopupAlign | None = None) -> AbstractContextManager[bool]:
     """with imgee.menu(label) as opened: begin_menu() ... end_menu()."""
+def font_role(role: ImFontRole) -> AbstractContextManager[None]:
+    """with imgee.font_role(role): push_font_role(role) ... pop_font_role(), as C++ ScopedFontRole."""
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:
     """A text link (Dear ImGui's TextLink): True when clicked, then opens `url` (see open_url) if given.
     color=None: the theme's link color. external=True: ImGee's external-link icon after the text."""
