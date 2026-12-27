@@ -31,5 +31,7 @@ def text_link(text: str, wrap: bool = True, config: MarkdownConfig | None = None
     """ImGui::Markdown::TextLink / TextWrappedLink: as text(), the whole text clickable; see LinkClickResult."""
 def button(label: str, tooltip_markdown: str = "", size: ImVec2Like | None = None, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
     """ImGui::Markdown::Button: a button with a Markdown label, and tooltip."""
+def is_lightbox_open() -> bool:
+    """ImGui::IsMarkdownLightboxOpen: True while an image drawn by Markdown is shown enlarged."""
 
 Config = MarkdownConfig

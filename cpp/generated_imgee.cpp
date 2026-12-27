@@ -109,12 +109,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         return r;
     },
         "ImGui::GetMouseWheelAutoDefeat (extensions/Markdown/imgui_markdown.h)");
-    m.def("is_markdown_lightbox_open", []() {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)()>(&ImGui::IsMarkdownLightboxOpen)();
-        return r;
-    },
-        "ImGui::IsMarkdownLightboxOpen (extensions/Markdown/imgui_markdown.h)");
     m.def("set_viewport_zoom", [](ImGui::ZoomableViewportState& a_state, float a_target_zoom) {
         auto&& r = static_cast<bool (*)(ImGui::ZoomableViewportState &, float)>(&ImGui::SetViewportZoom)(a_state, a_target_zoom);
         return r;

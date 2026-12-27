@@ -693,6 +693,11 @@ void pgee_bind_hand(nb::module_& m) {
     }, nb::arg("label"), nb::arg("tooltip_markdown") = "", nb::arg("size").none() = nb::none(),
        nb::arg("tooltip_wrap_width") = 400.0f, nb::arg("tooltip_allowed") = true,
        "ImGui::Markdown::Button: a button with a Markdown label, and tooltip.");
+    // (C++ has it in ImGui only; here with the rest of Markdown -- user decision 2026-12-26)
+    mdm.def("is_lightbox_open", []() {
+        pgee::enter_nb();
+        return ImGui::IsMarkdownLightboxOpen();
+    }, "ImGui::IsMarkdownLightboxOpen: True while an image drawn by Markdown is shown enlarged.");
 
     // Host hooks (HostHook above): no context needed, process-wide like ImGee's statics.
     tt.def("set_host_hoverless_pointer_callback", [](std::optional<nb::callable> fn) {

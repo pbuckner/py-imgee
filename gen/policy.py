@@ -111,7 +111,7 @@ EXCLUDE = {
     "ImGui::CopyBufferButton": "alias of copy_button (user 2026-12-18)",
     "ImGui::CopyTextFieldButton": "= copy_last_item_button(str_id) (user 2026-12-18)",
     "ImGui::CheckboxLink": "imgui.checkbox + hand cursor; checkbox (MouseWheelCheckbox) has the hand over its label",
-    "ImGui::GetActiveMarkdownLightboxID": "internal telemetry: is_markdown_lightbox_open() covers it",
+    "ImGui::GetActiveMarkdownLightboxID": "internal telemetry: markdown.is_lightbox_open() covers it",
     "ImGui::SetDefaultRedoButtonLabel": "duplicate of set_default_restore_button_label() (user decision 2026-12-16)",
     "ImGui::GetDefaultRedoButtonLabel": "duplicate of get_default_restore_button_label() (user decision 2026-12-16)",
     "ImGui::NormalizeIconName": "internal: icon names are normalised wherever they are taken",
@@ -162,6 +162,7 @@ EXCLUDE.update({
     "ImGui::RegisterMarkdownStyleTag": "markdown.register_style_tag()",
     "ImGui::RegisterMarkdownTagAlias": "markdown.register_tag_alias()",
     "ImGui::ImageNamed": "image()",
+    "ImGui::IsMarkdownLightboxOpen": "markdown.is_lightbox_open() (cpp/hand.cpp)",
 })
 
 # Enums no bound function takes or returns (user decision 2026-12-26).
@@ -603,6 +604,8 @@ def text_link(text: str, wrap: bool = True, config: MarkdownConfig | None = None
     """ImGui::Markdown::TextLink / TextWrappedLink: as text(), the whole text clickable; see LinkClickResult."""
 def button(label: str, tooltip_markdown: str = "", size: ImVec2Like | None = None, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
     """ImGui::Markdown::Button: a button with a Markdown label, and tooltip."""
+def is_lightbox_open() -> bool:
+    """ImGui::IsMarkdownLightboxOpen: True while an image drawn by Markdown is shown enlarged."""
 ''',
     "timed_tooltip": '''
 def begin_stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = None, is_clicked: bool | None = None,

@@ -512,6 +512,7 @@ def test_markdown_wrap(ctx):
     assert cfg.wrap_width == 150.0
     assert isinstance(frame(lambda: imgee.markdown.text_link("x"))[0], imgee.LinkClickResult)
     assert frame(lambda: imgee.markdown.button("**Go**##b", "a *tip*", (80, 30)))[0] is False
+    assert frame(lambda: imgee.markdown.is_lightbox_open())[0] is False
 
 
 @pytest.mark.parametrize("own_config", [False, True])
@@ -534,9 +535,9 @@ def test_markdown_link_tooltip(ctx, own_config):
 def test_markdown_has_one_name_for_each(ctx):
     names = {n for n in dir(imgee.markdown) if not n.startswith("_")}
     assert names == {"text", "text_link", "calc_text_size", "button", "register_tag", "register_style_tag",
-                     "register_tag_alias", "Config"}
+                     "register_tag_alias", "is_lightbox_open", "Config"}
     for gone in ("text_md", "text_wrapped_md", "text_markdown", "button_md", "calc_markdown_size", "delayed_tooltip_md",
-                 "register_markdown_tag", "image_named", "MarkdownFormatType"):
+                 "register_markdown_tag", "image_named", "is_markdown_lightbox_open", "MarkdownFormatType"):
         assert not hasattr(imgee, gone), gone
 
 

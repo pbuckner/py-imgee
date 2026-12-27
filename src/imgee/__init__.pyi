@@ -252,9 +252,6 @@ def set_mouse_wheel_auto_defeat(enable: bool = True) -> None:
 def get_mouse_wheel_auto_defeat() -> bool:
     """ImGui::GetMouseWheelAutoDefeat (extensions/Markdown/imgui_markdown.h)"""
 
-def is_markdown_lightbox_open() -> bool:
-    """ImGui::IsMarkdownLightboxOpen (extensions/Markdown/imgui_markdown.h)"""
-
 def set_viewport_zoom(state: ZoomableViewportState, target_zoom: float) -> bool:
     """ImGui::SetViewportZoom (extensions/Viewport/imgui_zoomable_viewport.h)"""
 
