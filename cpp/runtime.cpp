@@ -238,13 +238,6 @@ template <class Map> static void erase_ctx_keys(Map& m, ImGuiContext* ctx) {   /
         it = (it->first.ctx == ctx) ? m.erase(it) : std::next(it);
 }
 
-// ImGee's showcase (imgee_demo.h) keeps per-window state keyed by {context, id}.
-void pgee::forget_context_demo(ImGuiContext* ctx) {
-    auto& m = ImGeeDemoDetail::GetDemoStateMap();
-    for (auto it = m.begin(); it != m.end();)
-        it = (it->first.ctx == ctx) ? m.erase(it) : std::next(it);
-}
-
 // ImGuiContextHookType_Shutdown: called by DestroyContext() with `ctx` current, before ImGui frees
 // anything. Drops every piece of ImGee state that belongs to the context.
 //
@@ -268,7 +261,6 @@ static void on_context_shutdown(ImGuiContext* ctx, ImGuiContextHook*) {
     ImGui::Detail::LinkClickToggleState& lc = ImGui::Detail::GetLinkClickToggleState();
     if (lc.context == ctx || lc.menu_active_context == ctx || lc.wheel_latch_context == ctx)
         lc = ImGui::Detail::LinkClickToggleState();
-    pgee::forget_context_demo(ctx);
     g_hooked.erase(ctx);
     ImGui::SetCurrentContext(previous == ctx ? nullptr : previous);
 }

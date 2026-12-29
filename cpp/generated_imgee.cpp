@@ -760,12 +760,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("state"),
         "ImGui::ToggleDocumentScrollReset (extensions/DocViewer/imgui_doc_viewer.h)");
-    m.def("open_document_search", [](ImGui::DocumentViewerState& a_state) {
-        pgee::enter_nb();
-        static_cast<void (*)(ImGui::DocumentViewerState &)>(&ImGui::OpenDocumentSearch)(a_state);
-    },
-        nb::arg("state"),
-        "ImGui::OpenDocumentSearch (extensions/DocViewer/imgui_doc_viewer.h)");
     m.def("close_document_search", [](ImGui::DocumentViewerState& a_state) {
         pgee::enter_nb();
         static_cast<void (*)(ImGui::DocumentViewerState &)>(&ImGui::CloseDocumentSearch)(a_state);
@@ -782,22 +776,12 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         "ImGui::StepDocumentSearchMatch (extensions/DocViewer/imgui_doc_viewer.h)");
     m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_text, ImGui::DocumentViewerState& a_state, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
         pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, size_t, ImGui::DocumentViewerState &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_text.c_str(), (size_t)a_text.size(), a_state, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
+        auto&& r = static_cast<bool (*)(const char *, const std::string &, ImGui::DocumentViewerState &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_text, a_state, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
         return r;
     },
         nb::arg("str_id"),
         nb::arg("text"),
         nb::arg("state"),
-        nb::arg("config").none() = nb::none(),
-        nb::arg("size").none() = nb::none(),
-        "ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)");
-    m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_text, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const std::string &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_text, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
-        return r;
-    },
-        nb::arg("str_id"),
-        nb::arg("text"),
         nb::arg("config").none() = nb::none(),
         nb::arg("size").none() = nb::none(),
         "ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)");
@@ -962,46 +946,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("extensions").none() = nb::none(),
         nb::arg("flags") = (int)(0),
         "ImGui::FilePickerCombo (widgets/imgui_file_dialog.h)");
-    m.def("set_imgee_demo_tab", [](int a_index) {
-        static_cast<void (*)(int)>(&ImGui::SetImGeeDemoTab)(a_index);
-    },
-        nb::arg("index"),
-        "ImGui::SetImGeeDemoTab (imgee_demo.h)");
-    m.def("set_imgee_demo_theme", [](int a_theme_index) {
-        static_cast<void (*)(int)>(&ImGui::SetImGeeDemoTheme)(a_theme_index);
-    },
-        nb::arg("theme_index"),
-        "ImGui::SetImGeeDemoTheme (imgee_demo.h)");
-    m.def("set_imgee_demo_zoom", [](float a_zoom) {
-        static_cast<void (*)(float)>(&ImGui::SetImGeeDemoZoom)(a_zoom);
-    },
-        nb::arg("zoom"),
-        "ImGui::SetImGeeDemoZoom (imgee_demo.h)");
-    m.def("toggle_reset_imgee_demo_zoom", []() {
-        static_cast<void (*)()>(&ImGui::ToggleResetImGeeDemoZoom)();
-    },
-        "ImGui::ToggleResetImGeeDemoZoom (imgee_demo.h)");
-    m.def("get_imgee_demo_zoom", []() {
-        auto&& r = static_cast<float (*)()>(&ImGui::GetImGeeDemoZoom)();
-        return r;
-    },
-        "ImGui::GetImGeeDemoZoom (imgee_demo.h)");
-    m.def("show_imgee_demo_content", [](const std::string& a_str_id, bool a_host_supports_transparency) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, bool)>(&ImGui::ShowImGeeDemoContent)(a_str_id.c_str(), a_host_supports_transparency);
-    },
-        nb::arg("str_id") = std::string("##ImGeeDemo"),
-        nb::arg("host_supports_transparency") = (bool)(true),
-        "ImGui::ShowImGeeDemoContent (imgee_demo.h)");
-    m.def("show_imgee_demo_window", [](nb::handle a_p_open) {
-        pgee::enter_nb();
-        bool t_p_open = false; bool* pt_p_open = nullptr;
-        if (!a_p_open.is_none()) { t_p_open = static_cast<bool>(nb::bool_(a_p_open)); pt_p_open = &t_p_open; }
-        static_cast<void (*)(bool *)>(&ImGui::ShowImGeeDemoWindow)(pt_p_open);
-        return (a_p_open.is_none() ? nb::object(nb::none()) : nb::object(nb::bool_(t_p_open)));
-    },
-        nb::arg("p_open").none() = nb::none(),
-        "ImGui::ShowImGeeDemoWindow (imgee_demo.h)");
     m.def("slider", [](const std::string& a_label, float a_v, float a_v_min, float a_v_max, std::optional<float> a_v_default, const std::string& a_format, int a_flags, float a_wheel_step, std::optional<std::string> a_reset_tooltip) -> nb::tuple {
         pgee::enter_nb();
         if (!a_v_default) {
@@ -1397,22 +1341,17 @@ void pgee_bind_generated(nb::module_& root) {
         .def_rw("theme_index", &ImGui::DocumentViewerState::theme_index)
         .def_rw("transparent_hud", &ImGui::DocumentViewerState::transparent_hud)
         .def_rw("window_opacity", &ImGui::DocumentViewerState::window_opacity)
-        .def_rw("prev_window_opacity", &ImGui::DocumentViewerState::prev_window_opacity)
         .def_rw("dynamic_cursors_enabled", &ImGui::DocumentViewerState::dynamic_cursors_enabled)
         .def_rw("is_open", &ImGui::DocumentViewerState::is_open)
         .def_rw("toc", &ImGui::DocumentViewerState::toc)
         .def_rw("active_toc_index", &ImGui::DocumentViewerState::active_toc_index)
-        .def_rw("pending_scroll_toc_index", &ImGui::DocumentViewerState::pending_scroll_toc_index)
-        .def_rw("pending_anchor_slug", &ImGui::DocumentViewerState::pending_anchor_slug)
         .def_rw("last_scroll_y", &ImGui::DocumentViewerState::last_scroll_y)
         .def_rw("saved_scroll_y", &ImGui::DocumentViewerState::saved_scroll_y)
         .def_rw("pending_raw_scroll_y", &ImGui::DocumentViewerState::pending_raw_scroll_y)
         .def_rw("search_open", &ImGui::DocumentViewerState::search_open)
         .def_rw("search_case_sensitive", &ImGui::DocumentViewerState::search_case_sensitive)
         .def_rw("search_match_count", &ImGui::DocumentViewerState::search_match_count)
-        .def_rw("search_active_index", &ImGui::DocumentViewerState::search_active_index)
-        .def_rw("search_pending_scroll", &ImGui::DocumentViewerState::search_pending_scroll)
-        .def_rw("search_focus_requested", &ImGui::DocumentViewerState::search_focus_requested);
+        .def_rw("search_active_index", &ImGui::DocumentViewerState::search_active_index);
     nb::class_<PyMarkdownConfig>(m, "MarkdownConfig", "ImGui::MarkdownConfig (extensions/Markdown/imgui_markdown.h)")
         .def(nb::init<>())
         .def("__copy__", [](PyMarkdownConfig& o) { return PyMarkdownConfig(o); })

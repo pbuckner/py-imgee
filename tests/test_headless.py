@@ -312,6 +312,67 @@ def test_document_viewer_file_image(ctx, tmp_path):
     assert draws_image(viewer("![red](local.png)", tmp_path), (23, 11))
 
 
+def test_document_viewer_search_and_position(ctx):
+    """open_document_search(state, query) finds text, also in a Find bar already open; a reading position is saved from
+    last_scroll_y and restored with pending_raw_scroll_y; a state is required."""
+    text = "# One\n\n" + "alpha\n\n" * 60 + "## Two\n\n" + "beta\n\n" * 40
+    state = imgee.DocumentViewerState()
+
+    def show(st=state, n=4):
+        for _ in range(n):
+            frame(lambda: imgee.document_viewer("doc", text, st))
+    show()
+    imgee.open_document_search(state, "beta")
+    show()
+    assert state.search_open and state.search_match_count == 40 and state.last_scroll_y > 0
+    imgee.open_document_search(state, "alpha")                         # (the Find bar has the keyboard focus)
+    show()
+    assert state.search_match_count == 60
+    imgee.close_document_search(state)
+    show()
+    assert not state.search_open and state.search_match_count == 0
+    imgee.open_document_search(state)                                  # the last text again
+    show()
+    assert state.search_match_count == 60
+    with pytest.raises(ValueError):
+        imgee.open_document_search(state, "é" * 64)
+    imgee.open_document_search(state, "é" * 63)
+
+    imgee.jump_to_document_anchor(state, "two")
+    imgee.close_document_search(state)
+    show()
+    assert state.last_scroll_y > 0
+    again = imgee.DocumentViewerState()
+    again.pending_raw_scroll_y = state.last_scroll_y
+    show(again)
+    assert again.last_scroll_y == pytest.approx(state.last_scroll_y)
+
+    with pytest.raises(TypeError):
+        imgee.document_viewer("doc", text)
+    for name in ("pending_scroll_toc_index", "pending_anchor_slug", "search_pending_scroll", "search_focus_requested",
+                 "prev_window_opacity"):
+        assert not hasattr(state, name)
+
+
+def test_zoomed_viewport(ctx):
+    """with zoomed_viewport(): content zoomed inside only; the region is ended even after an exception."""
+    state = imgee.ZoomableViewportState()
+    state.zoom = 2.0
+
+    def draw():
+        size = lambda: imgui.calc_text_size("Some words").y                         # noqa: E731
+        before = size()
+        with imgee.zoomed_viewport("z", state, (200, 100)) as visible:
+            inside = size()
+        with pytest.raises(ZeroDivisionError):
+            with imgee.zoomed_viewport("z2", state, (200, 100)):
+                1 / 0
+        assert size() == before
+        return visible, inside / before
+    visible, ratio = frame(draw)[0]
+    assert visible and ratio == pytest.approx(2.0, abs=0.1)
+
+
 def test_markdown_does_not_download(ctx, web):
     address, requested = web
     assert not draws_image(lambda: imgee.markdown.text(f"![red]({address}/text.png)"), (37, 19), timeout=1.0)

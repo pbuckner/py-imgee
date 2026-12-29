@@ -128,7 +128,6 @@ TU = """\
 #include "imgui_internal.h"
 #include "imgui193_compat.h"
 #include "imgee.h"
-#include "imgee_demo.h"
 """
 
 

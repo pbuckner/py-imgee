@@ -90,7 +90,7 @@ PDESC = {
     ("timed_tooltip.set_default_font_scale_policy", "policy"): "How tooltip text scales with the window's font",
     ("timed_tooltip.text_proxy", "is_clicked"): "Whether to count this frame as a click: hides a shown tooltip (or with *toggle_on_click*, shows or hides it)",
     ("set_viewport_zoom", "target_zoom"): "New zoom (clamped to *min_zoom* .. *max_zoom*)",
-    ("step_viewport_zoom", "delta"): "Steps to zoom in (positive) or out (negative)",
+    ("step_viewport_zoom", "delta"): "Added to the zoom: 0.1 zooms in by 10%, -0.1 out",
     ("reset_viewport_zoom", "allow_undo_toggle"): "True: at the default, go back to the previous zoom",
     ("begin_zoomed_viewport", "window_flags"): "ImGui window flags of the child region",
     ("begin_zoomed_viewport", "parent_scale"): "Zoom of an enclosing zoomed region, if any",
@@ -194,12 +194,6 @@ PDESC = {
     ("save_file_dialog", "default_filename"): "File name offered",
     ("open_file_dialog", "confirm_label"): "Confirm button label (empty: ``Open``)",
     ("save_file_dialog", "confirm_label"): "Confirm button label (empty: ``Save``)",
-    ("set_imgee_demo_tab", "index"): "Tab, 0 to 7",
-    ("set_imgee_demo_theme", "theme_index"): "0 Charcoal, 1 Rusty, 2 ImGui Dark, 3 ImGui Classic, 4 Paper Light",
-    ("set_imgee_demo_zoom", "zoom"): "Content zoom, 0.75 to 2.0",
-    ("show_imgee_demo_content", "host_supports_transparency"):
-        "False: an opaque backdrop (e.g. a popped-out window)",
-    ("show_imgee_demo_window", "p_open"): "None: no close box; bool: a close box (keep the returned value)",
     ("markdown.delayed_tooltip_md", "wrap_width"): "Tooltip wrap width in pixels",
     ("delayed_tooltip_md", "wrap_width"): "Tooltip wrap width in pixels",
 }
@@ -364,43 +358,26 @@ Always call :func:`end_zoomed_viewport`, whatever this returns, as with ``imgui.
   imgee.end_zoomed_viewport(self.zoom)"""
 D["zoom_viewport_controls"] = "Draw ``[-] 100% [+]`` zoom controls for *state*. Clicking the percentage toggles between the default zoom and the last one."
 D["set_viewport_zoom"] = "Set the zoom of *state*."
-D["step_viewport_zoom"] = "Zoom in or out by steps of ``state.button_step``."
+D["step_viewport_zoom"] = "Change the zoom of *state* by *delta*. For the same step as the ``-`` and ``+`` buttons, use ``state.button_step``."
 D["reset_viewport_zoom"] = "Back to ``state.default_zoom``."
 D["document_viewer"] = """\
-A complete Markdown document reader -- table of contents, find (:kbd:`Ctrl+F` / :kbd:`Cmd+F`), zoom, themes and
+A complete Markdown document reader -- table of contents, find, zoom, themes and
 opacity -- for one frame. Call it every frame with the same *state*::
 
   self.doc = imgee.DocumentViewerState()
   self.cfg = imgee.DocumentViewerConfig()
   self.cfg.title = "Flight Manual"
   ...
-  imgee.document_viewer("##manual", text, self.doc, self.cfg)
-
-The second form keeps the state for you, but in one table shared by every window and never freed: pass your own
-:class:`DocumentViewerState`."""
+  imgee.document_viewer("##manual", text, self.doc, self.cfg)"""
 D["make_markdown_heading_slug"] = "The anchor slug of a heading, as Markdown links use it: ``'Getting Started'`` becomes ``'getting-started'``."
 D["parse_markdown_toc"] = "The headings of *markdown* (a list of :class:`DocumentTocEntry`) and its first level-1 heading."
 D["apply_document_viewer_theme"] = "Apply one of the viewer's themes to a style (the current window's by default)."
 D["jump_to_document_heading"] = "Scroll the viewer to a heading of ``state.toc`` (on its next frame)."
 D["jump_to_document_anchor"] = "Scroll the viewer to a heading by its slug."
 D["toggle_document_scroll_reset"] = "Toggle between the top of the document and the saved reading position."
-D["open_document_search"] = "Open the viewer's Find bar."
+D["open_document_search"] = "Open the viewer's Find bar, and go to the first match of *query*."
 D["close_document_search"] = "Close the viewer's Find bar."
 D["step_document_search_match"] = "Go to the next or previous match of the Find bar."
-
-# ---- demo --------------------------------------------------------------------------------------------
-D["show_imgee_demo_content"] = """\
-ImGee's showcase -- every feature, in tabs -- drawn in the current window (as ``imgui.show_demo_window`` shows
-ImGui's)::
-
-  def draw(windowID, refCon):
-      imgee.show_imgee_demo_content()"""
-D["show_imgee_demo_window"] = "The showcase in its own ImGui window inside the current one."
-D["set_imgee_demo_tab"] = "Select a tab of the next showcase drawn (once: the user can still click tabs)."
-D["set_imgee_demo_theme"] = "Apply a theme with the next showcase drawn (once). It sets the window's ImGui style."
-D["set_imgee_demo_zoom"] = "Set the showcase's content zoom, from its next frame."
-D["toggle_reset_imgee_demo_zoom"] = "Toggle the showcase's zoom between 100% and the last zoom."
-D["get_imgee_demo_zoom"] = "The showcase's content zoom."
 
 # ---- widgets: toggles ----------------------------------------------------------------------------------
 D["toggle_button"] = """\

@@ -15,7 +15,6 @@ EXCLUDE_NAMESPACES = {
     "ZoomViewportDetail": "implementation detail",
     "DocViewerDetail": "implementation detail",
     "MarkdownExtDetail": "implementation detail",
-    "ImGeeDemoDetail": "implementation detail",
     "ImGeeStbi": "image decoder (internal)",
     "ImGeeCompat": "ImGui version shims (internal)",
     "MarkdownImageService": "image loading/caching service, driven by cpp/hand.cpp",
@@ -27,6 +26,8 @@ EXCLUDE_NAMESPACES = {
 }
 
 # Whole headers not bound (still compiled into _imgui): their functions, enums and structs are skipped.
+# (imgee_demo.h, ImGee's showcase, is not compiled in: it shows nothing about Python -- user decision 2026-12-29;
+# XPPython3's sample PI_ImgeeGallery.py does.)
 EXCLUDE_HEADERS = {
     "extensions/WindowChrome/imgui_window_chrome.h": "WindowChrome (new in 1.7.0): not bound yet (user decision 2026-12-16)",
     "extensions/Overlay/imgui_overlay_canvas.h": "OverlayCanvas (new in 1.7.0): not bound yet (user decision 2026-12-16)",
@@ -182,7 +183,6 @@ _CB1_WHY = "C++ convenience wrapper around the (inner_text, param) callback form
 # Overloads dropped from a group that is otherwise bound (C++ signature substring -> reason).
 EXCLUDE_OVERLOADS = {
     "ImGui::Markdown::CalcTextSize": [("ImGuiID hash_id, int pass", "internal two-pass layout form")],
-    "ImGui::ShowImGeeDemoContent": [("ImGeeDemoHostHooks", "host hooks are C function pointers")],
     "ImGui::Markdown::RegisterTag": [(_CB1, _CB1_WHY)],
 }
 
@@ -318,13 +318,10 @@ SHAPES = {
         "menu_item(label: str, shortcut: str | None = None, selected: bool = False, enabled: bool = True) -> tuple[LinkClickResult, bool]",
         "The pointer form only, given defaults: menu_item(label)[0] is the value form (user 2026-12-18)."),
     "ImGui::DocumentViewer": (
-        "@overload\ndocument_viewer(str_id: str, text: str, state: DocumentViewerState, "
-        "config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool\n"
-        "@overload\ndocument_viewer(str_id: str, text: str, config: DocumentViewerConfig | None = None, "
-        "size: ImVec2Like | None = None) -> bool",
-        "Typed overloads (third argument state vs config), as C++. Caution: without a state, ImGee keeps one per "
-        "id in a process-wide table that is never freed and is shared by every window using that id; "
-        "the docs will recommend passing a DocumentViewerState."),
+        "document_viewer(str_id: str, text: str, state: DocumentViewerState, "
+        "config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool",
+        "With a state only (user decision 2026-12-28): without one, ImGee keeps one per id in a process-wide table "
+        "that is never freed and is shared by every window using that id."),
     "ImGui::CopyLastItemButton": (
         "copy_last_item_button(label: str, fallback_text: str | None = None, duration: float = 1.5, "
         "size: ImVec2Like | None = None, tooltip: str | None = None) -> bool",
@@ -373,7 +370,6 @@ PARAMS = {
     "ImGui::IsMenuStripOpen": {"name": "is_menu_bar_open"},
     "ImGui::GetMenuStripLastPopupSize": {"name": "get_menu_bar_last_popup_size"},
     "ImGui::Markdown::CalcTextSize": {"rename": {"markdown_text": "text", "md_config": "config"}},
-    "ImGui::SetImGeeDemoTab": {"rename": {"tab_index_0_based": "index"}},
 }
 
 
@@ -420,7 +416,7 @@ SHAPE_IMPL = {
     # value form (user 2026-12-18)
     "ImGui::MenuItemLink": {"mode": "pick", "forms": [("menu_item", r"bool \* p_selected")],
                             "defaults": {"shortcut": "nullptr", "p_selected": "false"}, "rename": {"p_selected": "selected"}},
-    "ImGui::DocumentViewer": {"mode": "overloads", "order": [r"DocumentViewerState &"],
+    "ImGui::DocumentViewer": {"mode": "pick", "forms": [("document_viewer", r"const std::(__1::)?(basic_)?string.*DocumentViewerState &")],
                               "rename": {"markdown_text": "text"}},
     "ImGui::CopyLastItemButton": {"mode": "pick", "forms": [("copy_last_item_button", r"const char \* fallback_text")],
                                   "defaults": {"fallback_text": "nullptr"}, "rename": {"str_id": "label"}},
@@ -433,6 +429,7 @@ HAND = {
     "ImGui::TimedTooltip::BeginStationaryTooltipProxy": "as begin_stationary_tooltip",
     "ImGui::TimedTooltip::EndStationaryTooltip": "as begin_stationary_tooltip",
     "ImGui::EndZoomedViewport": "state=None calls the no-argument form",
+    "ImGui::OpenDocumentSearch": "query=None keeps the search text; a str sets it (user decision 2026-12-28)",
     "ImGui::TimedTooltip::SetDefaultTooltipConfig": "ImGee keeps the pointer: the binding owns a copy",
     "ImGui::TimedTooltip::GetDefaultTooltipConfig": "returns the copy set_default_tooltip_config() keeps",
     "ImGui::OpenFileDialog": "-> (is_open, filepath): the C++ result dropped (filepath is a str exactly when a file "
@@ -484,6 +481,15 @@ RETAIN_STRINGS = {
     "ImGui::SetDefaultPulldownCaret": ["down_caret", "up_caret"],
 }
 
+# Struct fields not exposed: ImGee's own bookkeeping, which functions cover (user decision 2026-12-28).
+EXCLUDE_FIELDS = {
+    "ImGui::DocumentViewerState::pending_scroll_toc_index": "jump_to_document_heading()",
+    "ImGui::DocumentViewerState::pending_anchor_slug": "jump_to_document_anchor()",
+    "ImGui::DocumentViewerState::search_pending_scroll": "open_document_search(), step_document_search_match()",
+    "ImGui::DocumentViewerState::search_focus_requested": "open_document_search()",
+    "ImGui::DocumentViewerState::prev_window_opacity": "the opacity slider's undo",
+}
+
 # Struct fields whose C++ sentinel reads and writes as None in Python: "Struct::field" -> the sentinel.
 NONE_FIELDS = {
     "ImGui::MenuStripConfig::anchorGapY": "FLT_MAX",     # None: the global popup anchor gap (user 2026-12-24)
@@ -494,7 +500,7 @@ NONE_FIELDS = {
 NO_CONTEXT = [
     r"^ImGui::(Set|Get)DynamicCursorsEnabled$", r"^ImGui::(Set|Get)(WheelGestureLockCooldown|DiscreteWheelMinInterval)$",
     r"^ImGui::(Set|Get)ResetButtonUndoEnabled$", r"^ImGui::(Set|Get)Default\w*(Label|Caret\w*|ArrowStyle)$",
-    r"^ImGui::SetDefaultToggleButton(Scale|Colors)$", r"^ImGui::(Set|Get)ImGeeDemo\w+$", r"^ImGui::ToggleResetImGeeDemoZoom$",
+    r"^ImGui::SetDefaultToggleButton(Scale|Colors)$",
     r"^ImGui::TimedTooltip::(Set|Get)\w*(FontScalePolicy)$", r"^ImGui::Register\w+$", r"^ImGui::Markdown::Register\w+$",
     r"^ImGui::(MakeMarkdownHeadingSlug|ParseMarkdownToc|NormalizeIconName|IsVectorIcon)$",
     r"^ImGui::(OpenURL|OpenDocument)$", r"^ImGui::(Set|Get)MouseWheelAutoDefeat$",
@@ -560,6 +566,9 @@ def clear_font_roles() -> None:
     """ImGui::ClearFontRoles (extensions/Typography/imgui_font_roles.h)"""
 def live_contexts() -> int:
     """Diagnostic: the number of ImGui contexts imgee keeps state for."""
+def open_document_search(state: DocumentViewerState, query: str | None = None) -> None:
+    """ImGui::OpenDocumentSearch: open the viewer's Find bar. query: the text to find (None: the last one); more than
+    127 bytes of UTF-8 raises ValueError."""
 def end_zoomed_viewport(state: ZoomableViewportState | None = None) -> None:
     """ImGui::EndZoomedViewport (extensions/Viewport/imgui_zoomable_viewport.h)."""
 def open_file_dialog(title: str, is_open: bool | int, starting_dir: str = ".", extensions: str | Sequence[str] | None = None, confirm_label: str = "Open", restrict_to_starting_dir: bool = False) -> tuple[bool, str | None]:
@@ -587,6 +596,8 @@ def menu_bar(str_id: str, config: MenuBarConfig | None = None, state: MenuBarSta
     """with imgee.menu_bar(id): begin_menu_bar() ... end_menu_bar() (the body always runs)."""
 def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width: float = 0.0, anchor: PopupAnchor | None = None, align: PopupAlign | None = None) -> AbstractContextManager[bool]:
     """with imgee.menu(label) as opened: begin_menu() ... end_menu()."""
+def zoomed_viewport(str_id: str, state: ZoomableViewportState, size: ImVec2Like | None = None, window_flags: int = imgui.WindowFlags_.horizontal_scrollbar, parent_scale: float = 1.0) -> AbstractContextManager[bool]:
+    """with imgee.zoomed_viewport(id, state) as visible: begin_zoomed_viewport() ... end_zoomed_viewport() (always)."""
 def font_role(role: ImFontRole) -> AbstractContextManager[None]:
     """with imgee.font_role(role): push_font_role(role) ... pop_font_role(), as C++ ScopedFontRole."""
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:

@@ -12,7 +12,6 @@
 #include <string>
 #include <vector>
 
-#define IMGEE_BINDING_DEMO                  // ImGee's showcase (imgee_demo.h) is bound too
 #include "common.h"
 
 namespace nb = nanobind;

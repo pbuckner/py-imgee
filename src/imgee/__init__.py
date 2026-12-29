@@ -76,6 +76,18 @@ def menu(label: str, tooltip_md: Optional[str] = None, enabled: bool = True, wid
 
 
 @contextmanager
+def zoomed_viewport(str_id: str, state: "ZoomableViewportState", size=None,                 # noqa: F821
+                    window_flags: int = _imgui.WindowFlags_.horizontal_scrollbar,
+                    parent_scale: float = 1.0) -> Iterator[bool]:
+    """begin_zoomed_viewport() ... end_zoomed_viewport(): yields True while any of the region is visible."""
+    visible = begin_zoomed_viewport(str_id, state, size, window_flags, parent_scale)        # noqa: F821
+    try:
+        yield visible
+    finally:                                            # (whatever begin returned, as imgui.begin_child)
+        end_zoomed_viewport(state)                      # noqa: F821
+
+
+@contextmanager
 def font_role(role: "ImFontRole") -> Iterator[None]:                               # noqa: F821
     """push_font_role(role) ... pop_font_role(): draw the body in the role's font (C++ ScopedFontRole)."""
     push_font_role(role)                                # noqa: F821

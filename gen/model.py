@@ -446,7 +446,7 @@ RULES = """\
   `ImGui::TimedTooltip::Text` -> `imgee.timed_tooltip.text`, `ImGui::Markdown::Text` -> `imgee.markdown.text`.
   Docs are split by the header each function comes from (shown in brackets below).
 * **Names**: CamelCase -> snake_case, acronyms kept together: `TextMDLink` -> `text_md_link`,
-  `OpenURL` -> `open_url`, `ShowImGeeDemoWindow` -> `show_imgee_demo_window`. Parameter names too
+  `OpenURL` -> `open_url`, `IsVectorIcon` -> `is_vector_icon`. Parameter names too
   (`imageName` -> `image_name`); argument order follows C++.
 * **Aliases**: every C++ alias is bound under its own snake_case name.
 * **Outputs**: `float* v`, `bool* open`, `int& v` -> value in, value back:

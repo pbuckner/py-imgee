@@ -13,6 +13,7 @@
 #include "nb_common.h"
 #include "generated_icon_names.h"   // kImGeeVectorIconNames (gen_imgee.py, from ImGui::IsVectorIcon)
 
+#include <cstring>
 #include <memory>
 #include <type_traits>
 
@@ -538,6 +539,23 @@ void pgee_bind_hand(nb::module_& m) {
           nb::arg("key_label"), nb::arg("colors").none() = nb::none(),
           "kbd(key_label, colors=None): a keyboard key cap. colors: None (the theme's key cap colors), a\n"
           "BadgeVariant, a background Color, or (background, text) Colors, either of which may be None.");
+
+    // The query is a char[128] of the state: refuse what does not fit rather than cut it (user decision 2026-12-28).
+    m.def("open_document_search", [](ImGui::DocumentViewerState& state, std::optional<std::string> query) {
+        pgee::enter_nb();
+        if (query) {
+            if (query->size() >= sizeof(state.search_query))
+                throw nb::value_error("open_document_search: query is longer than 127 bytes");
+            // A text field being edited keeps a copy of its text, and would write it back over ours: make it reload.
+            ImGuiContext& g = *ImGui::GetCurrentContext();
+            ImGuiInputTextState& edit = g.InputTextState;
+            if (g.ActiveId && g.ActiveId == edit.ID && edit.TextA.Data && !std::strcmp(edit.TextA.Data, state.search_query))
+                edit.ReloadUserBufAndSelectAll();
+            std::memcpy(state.search_query, query->c_str(), query->size() + 1);
+        }
+        ImGui::OpenDocumentSearch(state);
+    }, nb::arg("state"), nb::arg("query").none() = nb::none(),
+       "ImGui::OpenDocumentSearch: open the viewer's Find bar. query: the text to find (None: the last one).");
 
     m.def("end_zoomed_viewport", [](ImGui::ZoomableViewportState* state) {
         pgee::enter_nb();

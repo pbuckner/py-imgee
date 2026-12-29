@@ -155,13 +155,10 @@ class DocumentViewerState:
     theme_index: int
     transparent_hud: bool
     window_opacity: float
-    prev_window_opacity: float
     dynamic_cursors_enabled: bool
     is_open: bool
     toc: list[DocumentTocEntry]
     active_toc_index: int
-    pending_scroll_toc_index: int
-    pending_anchor_slug: str
     last_scroll_y: float
     saved_scroll_y: float
     pending_raw_scroll_y: float
@@ -169,8 +166,6 @@ class DocumentViewerState:
     search_case_sensitive: bool
     search_match_count: int
     search_active_index: int
-    search_pending_scroll: bool
-    search_focus_requested: bool
     def __init__(self) -> None: ...
     def __copy__(self) -> DocumentViewerState: ...
 
@@ -502,21 +497,13 @@ def jump_to_document_anchor(state: DocumentViewerState, anchor_or_slug: str) -> 
 def toggle_document_scroll_reset(state: DocumentViewerState) -> bool:
     """ImGui::ToggleDocumentScrollReset (extensions/DocViewer/imgui_doc_viewer.h)"""
 
-def open_document_search(state: DocumentViewerState) -> None:
-    """ImGui::OpenDocumentSearch (extensions/DocViewer/imgui_doc_viewer.h)"""
-
 def close_document_search(state: DocumentViewerState) -> None:
     """ImGui::CloseDocumentSearch (extensions/DocViewer/imgui_doc_viewer.h)"""
 
 def step_document_search_match(state: DocumentViewerState, delta: int) -> bool:
     """ImGui::StepDocumentSearchMatch (extensions/DocViewer/imgui_doc_viewer.h)"""
 
-@overload
 def document_viewer(str_id: str, text: str, state: DocumentViewerState, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool:
-    """ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)"""
-
-@overload
-def document_viewer(str_id: str, text: str, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool:
     """ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)"""
 
 def spinner(label: str, radius: float = 0.0, thickness: float = -1.0, color: Color | None = None, speed: float = 1.0) -> bool:
@@ -554,27 +541,6 @@ def knob_percent(label: str, v: float, v_min: float = 0.0, v_max: float = 1.0, v
 
 def file_picker_combo(label: str, current_file: str, directory: str, extensions: str | Sequence[str] | None = None, flags: int = 0) -> tuple[bool, str]:
     """ImGui::FilePickerCombo (widgets/imgui_file_dialog.h)"""
-
-def set_imgee_demo_tab(index: int) -> None:
-    """ImGui::SetImGeeDemoTab (imgee_demo.h)"""
-
-def set_imgee_demo_theme(theme_index: int) -> None:
-    """ImGui::SetImGeeDemoTheme (imgee_demo.h)"""
-
-def set_imgee_demo_zoom(zoom: float) -> None:
-    """ImGui::SetImGeeDemoZoom (imgee_demo.h)"""
-
-def toggle_reset_imgee_demo_zoom() -> None:
-    """ImGui::ToggleResetImGeeDemoZoom (imgee_demo.h)"""
-
-def get_imgee_demo_zoom() -> float:
-    """ImGui::GetImGeeDemoZoom (imgee_demo.h)"""
-
-def show_imgee_demo_content(str_id: str = "##ImGeeDemo", host_supports_transparency: bool = True) -> None:
-    """ImGui::ShowImGeeDemoContent (imgee_demo.h)"""
-
-def show_imgee_demo_window(p_open: bool | int | None = None) -> bool | None:
-    """ImGui::ShowImGeeDemoWindow (imgee_demo.h)"""
 
 def slider(label: str, v: float, v_min: float, v_max: float, v_default: float | None = None, format: str = "%.3f", flags: int = 0, wheel_step: float = 0.0, reset_tooltip: str | None = None) -> tuple[bool, float]:
     """ImGui::SliderWithReset (widgets/imgui_mouse_wheel_controls.h)"""
@@ -629,6 +595,9 @@ def clear_font_roles() -> None:
     """ImGui::ClearFontRoles (extensions/Typography/imgui_font_roles.h)"""
 def live_contexts() -> int:
     """Diagnostic: the number of ImGui contexts imgee keeps state for."""
+def open_document_search(state: DocumentViewerState, query: str | None = None) -> None:
+    """ImGui::OpenDocumentSearch: open the viewer's Find bar. query: the text to find (None: the last one); more than
+    127 bytes of UTF-8 raises ValueError."""
 def end_zoomed_viewport(state: ZoomableViewportState | None = None) -> None:
     """ImGui::EndZoomedViewport (extensions/Viewport/imgui_zoomable_viewport.h)."""
 def open_file_dialog(title: str, is_open: bool | int, starting_dir: str = ".", extensions: str | Sequence[str] | None = None, confirm_label: str = "Open", restrict_to_starting_dir: bool = False) -> tuple[bool, str | None]:
@@ -656,6 +625,8 @@ def menu_bar(str_id: str, config: MenuBarConfig | None = None, state: MenuBarSta
     """with imgee.menu_bar(id): begin_menu_bar() ... end_menu_bar() (the body always runs)."""
 def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width: float = 0.0, anchor: PopupAnchor | None = None, align: PopupAlign | None = None) -> AbstractContextManager[bool]:
     """with imgee.menu(label) as opened: begin_menu() ... end_menu()."""
+def zoomed_viewport(str_id: str, state: ZoomableViewportState, size: ImVec2Like | None = None, window_flags: int = imgui.WindowFlags_.horizontal_scrollbar, parent_scale: float = 1.0) -> AbstractContextManager[bool]:
+    """with imgee.zoomed_viewport(id, state) as visible: begin_zoomed_viewport() ... end_zoomed_viewport() (always)."""
 def font_role(role: ImFontRole) -> AbstractContextManager[None]:
     """with imgee.font_role(role): push_font_role(role) ... pop_font_role(), as C++ ScopedFontRole."""
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:

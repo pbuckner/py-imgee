@@ -374,6 +374,8 @@ def field_plan(s: cppapi.Struct, enums: set[str], structs: set[str]) -> list[tup
         ct = fd.canonical
         if fd.name.startswith("_"):
             how = "skip:private"
+        elif f"{s.cpp_name}::{fd.name}" in M.policy.EXCLUDE_FIELDS:
+            how = "skip:" + M.policy.EXCLUDE_FIELDS[f"{s.cpp_name}::{fd.name}"]
         elif f"{s.cpp_name}::{fd.name}" in M.policy.NONE_FIELDS:
             how = "none"            # policy.NONE_FIELDS: the C++ sentinel reads and writes as None
         elif fd.is_function_pointer and has_ud and callback_args(ct) is not None:

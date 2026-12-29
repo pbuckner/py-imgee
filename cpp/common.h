@@ -60,9 +60,6 @@ namespace ImGui { namespace MarkdownImageService {
 #define DefaultMarkdownImageCallback pgee_DocumentImageCallback
 #include "extensions/DocViewer/imgui_doc_viewer.h"
 #undef DefaultMarkdownImageCallback
-#ifdef IMGEE_BINDING_DEMO               // nb_common.h: ImGee's showcase, under the same rules
-#include "imgee_demo.h"
-#endif
 #undef system
 #undef popen
 #if defined(_WIN32)
@@ -97,7 +94,6 @@ namespace pgee {
     // per-context state of the binding layer, dropped when the context is destroyed
     void forget_context_images(ImGuiContext* ctx);            // hand.cpp
     void forget_context_tooltips(ImGuiContext* ctx);          // hand.cpp
-    void forget_context_demo(ImGuiContext* ctx);              // runtime.cpp
 
     PyObject* imgui_module();                                 // XPPython3's imgui (borrowed)
     size_t live_context_count();                              // contexts with ImGee state (diagnostic)
