@@ -27,7 +27,8 @@ done
 em++ -Os "$OBJ"/*.o -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 \
     -sEXPORTED_RUNTIME_METHODS=ccall --shell-file web/shell.html "${PRELOAD[@]}" -o "$OUT/index.html"
 cp web/examples.json "$OUT/"
-for f in external/ImGee/LICENSE external/imgui/LICENSE.txt src/imgee/fonts/LICENSE-*.txt; do
+for f in external/ImGee/LICENSE external/imgui/LICENSE.txt licenses/{imgui_markdown,ProggyFonts,stb}.txt \
+         src/imgee/fonts/LICENSE-*.txt; do
     printf '==== %s\n\n' "$f"; cat "$f"; printf '\n\n'
 done > "$OUT/licenses.txt"
 ls -l "$OUT"
